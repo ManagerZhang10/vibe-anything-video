@@ -1,0 +1,15 @@
+/* 配色与字体变量（深色）。vk new --style dark 把它拷成项目的 assets/vav-vars.css；各幕直接用 var(--vav-*)，不另起配色。
+   字体：默认走系统中文字体；要让渲染在别的机器上也一致，在 series.json 填 font_file，跑 tools/subset-fonts.mjs。 */
+:root {
+  --vav-bg: #0b0d10;        /* 舞台底色 */
+  --vav-ink: #f4f2ee;       /* 主文字 */
+  --vav-gray-1: #c4c8cf;    /* 三档灰 */
+  --vav-gray-2: #8a909b;
+  --vav-gray-3: #646a75;
+  --vav-accent: #ff6a2b;    /* 唯一强调色：只标「正在讲的这一个」 */
+  --vav-card: #12151a;      /* 卡片底 */
+  --vav-line: rgba(255, 255, 255, 0.22);
+  --vav-font-zh: "VAV Sans", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --vav-font-num: "VAV Sans", "Helvetica Neue", Arial, sans-serif;
+  --vav-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
