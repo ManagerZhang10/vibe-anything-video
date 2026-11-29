@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vk — 讲解视频工具箱（vibe-anything-video）。
+"""vk — 讲解视频工具箱（vibe-video-pipeline）。
 
   vk doctor                       查环境：node / python / ffmpeg / hyperframes / edge-tts，缺什么列出来
   vk new <名字> [选项]             起一个 HyperFrames 画面项目 + BRIEF + 系列包（字幕条、片尾卡、配色、计时和预览工具）

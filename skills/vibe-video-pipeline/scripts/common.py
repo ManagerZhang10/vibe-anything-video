@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-SKILL = Path(__file__).resolve().parent.parent          # skills/vibe-anything-video
+SKILL = Path(__file__).resolve().parent.parent          # skills/vibe-video-pipeline
 SCRIPTS = SKILL / "scripts"
 TEMPLATES = SKILL / "templates"
 STYLES = SKILL / "styles"

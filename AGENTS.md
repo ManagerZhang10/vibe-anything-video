@@ -1,4 +1,4 @@
-# AGENTS.md — vibe-anything-video
+# AGENTS.md — vibe-video-pipeline
 
 公开开源仓库（MIT）。本文件是给维护本仓库的 agent 看的规则。
 
