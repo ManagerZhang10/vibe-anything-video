@@ -285,6 +285,23 @@ def cmd_panel(a):
     return outs
 
 
+def save_panel(a, outs):
+    """把各角色的原话存到 <项目>/pages/panel.json，vk pages panel 拿它出试映报告页。"""
+    proj = find_project(Path(a.timing).resolve().parent, need_index=False)
+    if not proj or not any(o for _, o in outs):
+        return
+    cfg = Cfg(a, proj)
+    roles = {r["name"]: r for r in parse_roles(a, cfg)}
+    data = {"model": os.environ.get("VAV_MODEL", ""), "with_frames": bool(a.video or a.pngs),
+            "lines": [{k: l[k] for k in ("n", "t", "end", "text", "est")} for l in load_lines(a.timing)],
+            "roles": [{"name": n, "persona": roles.get(n, {}).get("persona", "").replace("{{domain}}", cfg.domain), "output": o}
+                      for n, o in outs if o]}
+    f = proj / "pages/panel.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\n已存 {f}；vk pages panel 出试映报告页")
+
+
 def main():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--dry-run", action="store_true", help="只打印将发送的提示词，不调 API")
@@ -300,7 +317,7 @@ def main():
         else:
             p.add_argument("--timing", required=True, help="materials/timing.json")
         p.add_argument("--video", help="成片：每句取中点一帧")
-        p.add_argument("--png", dest="pngs", action="append", default=[], help="直接给截图，可重复；配 --nums 指明各是第几句")
+        p.add_argument("--png", dest="pngs", action="extend", nargs="+", default=[], help="直接给截图，可给多张或重复；配 --nums 指明各是第几句")
         p.add_argument("--nums", type=lambda s: [int(x) for x in s.split(",")], help="句号列表，如 1,2,5；配 --video 时只取这几句")
         p.set_defaults(f=f)
         if name == "frames":
@@ -312,10 +329,12 @@ def main():
             p.add_argument("--no-predict", action="store_true", help="不要行为预测那一段")
     a = ap.parse_args()
     load_env()
-    for name, out in a.f(a):
+    outs = a.f(a)
+    for name, out in outs:
         if out:
             print(f"\n===== {name} =====\n{out}" if name else out)
     if a.cmd == "panel" and not a.dry_run:
+        save_panel(a, outs)
         print("\n提醒：各角色的概率和评价只用来定位「哪句划走、哪句没听懂」，不是流量预测，也别写成规则。")
 
 
