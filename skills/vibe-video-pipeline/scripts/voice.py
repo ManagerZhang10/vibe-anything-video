@@ -7,8 +7,12 @@
   1. 先跑 tools/sync-timing.mjs（series.json 里 outro 为 true 时会补上片尾幕和签名句）；
   2. 每句要念的话 = materials/say.json 里的覆盖（键 <幕id>_<第几句>）→ 句子自己的 say → text；再套发音表 terms.json；
   3. 合成到 assets/voice/<幕id>_<第几句>.mp3，按「引擎|声音|语速|文字」哈希缓存在 .vav/tts_cache/，没改的句子不重复合成；
-  4. 用真实时长重排 timing.json：第一幕第 0 秒开口，其余各幕首句前留 0.5 秒，句间 0.25 秒，最后一句后留 2.5 秒；
-  5. 再跑一次 sync-timing，让配音按新时间挂进 index.html。
+  4. 逐句校准（默认开，--no-calibrate 关）：每句量「嘴上语速」（音节 ÷ 扣掉停顿的发声时长，见 voice_qa.py），
+     本机保音高变速到目标（series.json 的 voice.target_rate，默认 6.2 音节/秒；单句系数限 0.75–1.3）；
+     再把句内 0.15–0.3 秒的停顿延长到 voice.comma_pause（默认 0.35 秒）。不重新合成、不花钱；
+  5. 用真实时长重排 timing.json，按「说完到开口」排停顿：同一幕 voice.sent_pause（默认 0.7 秒），换幕 voice.scene_pause
+     （默认 1.0 秒）；每句音频自带的首尾静音先量出来扣掉；第一幕第 0 秒开口，最后一句后留 2.5 秒；
+  6. 再跑一次 sync-timing，让配音按新时间挂进 index.html。出片前 vk deliver 会按合格线验收（vk voice-qa）。
 
 引擎：
   edge     默认。edge-tts（pip install edge-tts），微软 Edge 的在线朗读声音，免费、不要 key、要联网。
@@ -33,9 +37,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import terms  # noqa: E402
+import voice_qa  # noqa: E402
 from common import find_project, load_env, load_series, probe  # noqa: E402
 
-FIRST_PAD, GAP, TAIL_LAST = 0.5, 0.25, 2.5
+TAIL_LAST = 2.5
+VOICE_DEFAULT = {"target_rate": 6.2, "comma_pause": 0.35, "sent_pause": 0.7, "scene_pause": 1.0}
 USD_PER_1K_CHARS = 0.1   # minimax 粗估；以 fal 官网当前报价为准
 
 
@@ -89,6 +95,24 @@ def mp3_seconds(path):
     return probe(path).get("duration", 0.0)
 
 
+def calibrate(src, dst, text, target, comma_pause):
+    """单句：变速到目标嘴上语速，再延长句内短停顿。返回 (原语速, 系数)。太短的句子（< 8 音节）只做停顿。"""
+    import numpy as np
+    sr = 44100
+    a = voice_qa.load(src, sr)
+    c, v = voice_qa.count(text), voice_qa.voiced_seconds(a, sr)
+    rate = c / v if v else 0.0
+    k = min(1.3, max(0.75, target / rate)) if (c >= 8 and v >= 0.8) else 1.0
+    if abs(k - 1) >= 0.01:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-filter:a", f"atempo={k:.3f}", "-ac", "1", "-ar", str(sr),
+                              "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        a = np.frombuffer(raw, np.int16).astype(float) / 32768
+    a = voice_qa.stretch_pauses(a, sr, to=comma_pause)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "128k", str(dst)],
+                   input=(np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes(), check=True)
+    return rate, k
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project", nargs="?", default=".")
@@ -99,6 +123,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="忽略缓存全部重配")
     ap.add_argument("--yes", action="store_true", help="收费引擎确认")
     ap.add_argument("--no-sync", action="store_true", help="不跑 sync-timing（排查用）")
+    ap.add_argument("--no-calibrate", action="store_true", help="不做逐句校准和句内停顿延长（只重排时间）")
     a = ap.parse_args()
     load_env()
     proj = find_project(a.project)
@@ -190,23 +215,36 @@ def main():
             l["_cache"].write_bytes(minimax_one(l["_say"], voice, speed))
             print(f"  ✓ {l['_key']:12} {mp3_seconds(l['_cache']):5.1f}s  {l['_say'][:24]}")
 
+    vc = {**VOICE_DEFAULT, **(cfg.get("voice") or {})}
     for l in d["lines"]:
         if l["_cache"].exists():
-            shutil.copy(l["_cache"], voice_dir / f"{l['_key']}.mp3")
+            if a.no_calibrate:
+                shutil.copy(l["_cache"], voice_dir / f"{l['_key']}.mp3")
+                continue
+            cal = l["_cache"].with_name(l["_cache"].stem + f"_cal{vc['target_rate']}_{vc['comma_pause']}.mp3")
+            if a.force or not cal.exists():
+                rate, k = calibrate(l["_cache"], cal, l["text"], vc["target_rate"], vc["comma_pause"])
+                if k in (0.75, 1.3):
+                    print(f"  ⚠ {l['_key']} 嘴上 {rate:.1f} 音节/秒，变速到边界 {k}；这句考虑改稿（太碎或太长）")
+            shutil.copy(cal, voice_dir / f"{l['_key']}.mp3")
         elif (only is None or l["scene"] in only):
             sys.exit(f"缺少 {l['_key']} 的配音")
 
-    # 有配音的句子用真实时长，没有的保持原长
-    t = 0.0
+    # 有配音的句子用真实时长，没有的保持原长；停顿按「上一句最后发声 → 这一句开口」排
+    t, spoke = 0.0, None
     for si, s in enumerate(d["scenes"]):
         s["t0"] = round(t, 2)
         ls = [l for l in d["lines"] if l["scene"] == s["id"]]
-        cur = t + (0 if si == 0 else FIRST_PAD)          # 第一幕第 0 秒就开口
-        for l in ls:
+        for j, l in enumerate(ls):
             f = voice_dir / f"{l['_key']}.mp3"
             length = mp3_seconds(f) if f.exists() else (l["end"] - l["t"])
-            l["t"], l["end"] = round(cur, 2), round(cur + length, 2)
-            cur = l["end"] + GAP
+            head, tail = voice_qa.edges(f) if f.exists() else (0.0, 0.0)
+            if spoke is None:
+                start = 0.0                                   # 第一幕第 0 秒就开口
+            else:
+                start = max(t if j == 0 else 0.0, spoke + (vc["scene_pause"] if j == 0 else vc["sent_pause"]) - head)
+            l["t"], l["end"] = round(start, 2), round(start + length, 2)
+            spoke = start + length - tail
         end = (ls[-1]["end"] if ls else t) + (TAIL_LAST if si == len(d["scenes"]) - 1 else 0)
         s["dur"] = round(end - t, 2)
         t = end

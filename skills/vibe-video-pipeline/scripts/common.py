@@ -30,6 +30,8 @@ DEFAULT_SERIES = {
     "canvas": [1080, 1440],                # 画幅（宽, 高）
     "fps": 30,
     "duration_range": [90, 600],           # 成片时长允许区间（秒），06 A32；短 demo 自己改小
+    "voice": {},                           # 配音校准与排停顿：target_rate / comma_pause / sent_pause / scene_pause，见 voice.py；空 = 默认 6.2 / 0.35 / 0.7 / 1.0
+    "voice_qa": {},                        # 配音合格线：rate / cv / small_per_min / end_pause / comma_pause，见 voice_qa.py；空 = 默认；vk voice-qa ref 可从参考主播生成
     "safe_area": None,                     # [x0, y0, x1, y1]（像素，按 canvas）；空 = 按画幅给默认值
     "content_crop": [0.04, 0.17, 0.96, 0.75],   # 运动/空屏检查看的内容区（占画面的比例 x0,y0,x1,y1），排除顶栏和字幕带
     "intro_phrases": ["大家好", "欢迎来到", "欢迎收看", "我是", "今天来讲"],   # 前 15 秒不许出现（06 A03）

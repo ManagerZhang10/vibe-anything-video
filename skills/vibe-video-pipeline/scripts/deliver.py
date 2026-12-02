@@ -5,6 +5,8 @@
 
 画面从哪来都行，只要视频里已经有配音音轨（vk render 的产物就是）。
 - 开跑前先过 gate（第 0 秒开口、开头不自我介绍、第一帧非空、片尾、系列包没被改）；有 ✗ 就停。--skip-gate 跳过。
+- 再按配音合格线验收（vk voice-qa：嘴上语速、每句快慢、小顿、句末 / 句内停顿）；有 ✗ 就停。--skip-voice-qa 跳过
+  （只给画面卡死时间、没法按配音排停顿的片子用）。
 - 配乐：--bgm 指定，或 series.json 的 bgm，或环境变量 VAV_BGM；都没有就不配乐（本仓库不带配乐文件，请用你有授权的）。
   配乐不够长就循环主体段，末尾淡出；人声处自动压低到约 0.12。--drop 秒数：配乐里有「重拍」时，
   在约这个秒数附近找能量突增处，把它对齐到成片 0.3 秒；没有就不传，配乐从头放。
@@ -25,6 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio  # noqa: E402
+import voice_qa  # noqa: E402
 import gate  # noqa: E402
 import qa  # noqa: E402
 from common import find_project, load_env, load_series, probe, read_audio, run  # noqa: E402
@@ -55,6 +58,7 @@ def main():
     ap.add_argument("--lufs", type=float, help="目标响度，默认取 series.json（−16）")
     ap.add_argument("--project")
     ap.add_argument("--skip-gate", action="store_true")
+    ap.add_argument("--skip-voice-qa", action="store_true", help="跳过配音合格线验收")
     ap.add_argument("--duration", help="时长区间（vk qa 用），如 10-600")
     a = ap.parse_args()
     load_env()
@@ -69,6 +73,11 @@ def main():
         if rep.bad:
             sys.exit("交片检查没过，先改好再出片（vk check video / 或 --skip-gate）")
         print("✓ 交片检查通过")
+    if not a.skip_voice_qa and proj and (proj / "materials/timing.json").exists():
+        ok, rows = voice_qa.report(voice_qa.measure(src, json.loads((proj / "materials/timing.json").read_text(encoding="utf-8"))), cfg.get("voice_qa"))
+        print("配音合格线：\n" + "\n".join("  " + r for r in rows))
+        if not ok:
+            sys.exit("配音没过合格线：按 ✗ 改（vk voice 重配 / 改稿 / series.json 的 voice 参数），确实不适用加 --skip-voice-qa")
     outdir = Path(a.outdir).resolve() if a.outdir else src.parent
     outdir.mkdir(parents=True, exist_ok=True)
     name = a.name or src.stem + "_final"
