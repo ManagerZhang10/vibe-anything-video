@@ -242,7 +242,9 @@ def pick_frames(a, lines, td):
         return grab(a.video, mids, td, a.dry_run), [l["n"] for l in sel]
     if not a.pngs:
         sys.exit("要给 --video 成片，或直接给 png 截图")
-    nums = a.nums or list(range(1, len(a.pngs) + 1))
+    stems = [Path(p).stem for p in a.pngs]
+    by_name = [int(s) for s in stems] if all(s.isdigit() for s in stems) else None   # pages/frames/NNN.png 的文件名就是句号
+    nums = a.nums or by_name or list(range(1, len(a.pngs) + 1))
     if len(nums) != len(a.pngs):
         sys.exit(f"--nums 有 {len(nums)} 个，截图有 {len(a.pngs)} 张，要一一对应")
     return a.pngs, nums

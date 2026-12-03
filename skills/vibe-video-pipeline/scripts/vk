@@ -7,7 +7,9 @@
   vk voice-qa <人声成片> | ref …   配音合格线验收；ref 量一位参考主播，生成合格线（见 references/05-配音配乐.md）
   vk check script|opening|video …  三档自查：稿子（配音前）/ 开头（第 0 秒开口、第一帧、可选观众检查）/ 成片
   vk viewer script|opening|frames|panel …  观众模拟（要模型；--dry-run 只看提示词，见 references/10-观众模拟.md）
-  vk pages overview|storyboard|panel [项目]  出给人看的页面：选题概览 / 分镜页 / 试映报告（写到 项目/pages/）
+  vk pages overview|script|styles|storyboard|panel|workbench [项目]  出给人看的页面：选题概览 / 文案台 / 三版风格 / 分镜页 / 试映报告（写到 项目/pages/），workbench 是把它们和动效预览、成片放在一起切 tab 的工作台（项目/workbench.html，其他页面出完自动刷新）
+  vk serve [项目] [--port 8765]    本地服务（127.0.0.1）：用 http://127.0.0.1:端口/workbench.html 打开工作台，页面上「发给 Claude」直达 agent
+  vk inbox [项目] --wait [--apply] 阻塞到工作台发来新消息，打印并标记已读；--reply "一句话" 给页面回执
   vk preview [项目]                打成单文件 preview.html（动效预览，不是渲染）
   vk lipsync <项目>                真人出镜对口型（sync-3，收费、要 --yes；--placeholder 免费占位）
   vk render [项目]                 用 HyperFrames 渲染整片到 renders/master.mp4（带 --keyframe-interval 1，方便分段重渲）
@@ -200,6 +202,7 @@ def preview(a):
         if x.returncode:
             sys.exit(x.returncode)
     print(f"-> {proj / 'preview.html'}（双击用 Chrome 打开；这是动效预览，不是渲染）")
+    subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "pages.py"), "workbench", str(proj)])   # 刷新工作台
 
 
 def render(a):
@@ -238,9 +241,11 @@ def main():
     p = sp.add_parser("render"); p.add_argument("project", nargs="?", default="."); p.add_argument("-o", "--out")
     p.add_argument("--quality", default="looks", help="HyperFrames --quality：draft / looks（默认）/ delivery")
     p.add_argument("--workers", type=int, help="并行渲染进程数；机器吃紧就调小"); p.set_defaults(f=render)
-    for name, script in (("viewer", "viewer_check.py"), ("pages", "pages.py"), ("voice", "voice.py"), ("lipsync", "lipsync.py"), ("render-seg", "render_seg.py"), ("qa", "qa.py"), ("deliver", "deliver.py"), ("voice-qa", "voice_qa.py")):
+    for name, script in (("viewer", "viewer_check.py"), ("pages", "pages.py"), ("voice", "voice.py"), ("lipsync", "lipsync.py"), ("render-seg", "render_seg.py"), ("qa", "qa.py"), ("deliver", "deliver.py"), ("serve", "serve.py"), ("inbox", "serve.py"), ("voice-qa", "voice_qa.py")):
         sp.add_parser(name, add_help=False)
-    if len(sys.argv) > 1 and sys.argv[1] in ("viewer", "pages", "voice", "lipsync", "render-seg", "qa", "deliver", "voice-qa"):
+    if len(sys.argv) > 1 and sys.argv[1] in ("viewer", "pages", "voice", "lipsync", "render-seg", "qa", "deliver", "serve", "inbox", "voice-qa"):
+        if sys.argv[1] in ("serve", "inbox"):
+            passthru("serve.py", sys.argv[1:])
         passthru({"viewer": "viewer_check.py", "pages": "pages.py", "voice": "voice.py", "lipsync": "lipsync.py", "render-seg": "render_seg.py", "qa": "qa.py", "deliver": "deliver.py", "voice-qa": "voice_qa.py"}[sys.argv[1]], sys.argv[2:])
     a = ap.parse_args()
     a.f(a)

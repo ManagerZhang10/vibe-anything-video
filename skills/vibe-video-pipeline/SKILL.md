@@ -28,13 +28,13 @@ description: 把一篇论文、一个原理、一段历史、一份财报或一�
 
 ## 7 道工序
 
-越便宜的步骤越往前放（改稿 < 改画面 < 重新配音）。每道工序交一个东西给人看，**交完就停，等点头再往下**；没点头不进下一道。
+越便宜的步骤越往前放（改稿 < 改画面 < 重新配音）。每道工序交一个东西给人看（所有页面都收在项目的工作台 `workbench.html` 里切 tab，见下），**交完就停，等点头再往下**；没点头不进下一道。
 
 | 工序 | 谁做 | 输入 | 交给人看 | 把关（命令 / 标准） |
 | --- | --- | --- | --- | --- |
 | ① 选题判断 | 主 agent | 一句选题、原始资料；`vk new` 起项目 | `vk pages overview`：主题、一句话主线、观众、事实表、幕列表、预计时长 | 值不值得做、观众是谁说得清；每个数字在 `materials/facts.md` 有出处（01） |
-| ② 审稿定主线 | 主 agent | 选题概览、facts.md | `materials/timing.json` 逐句稿子（概览页重出一次） | `vk check script` 无 ✗：第 0 秒开口、口播腔、术语、重复句；对话里提的点不等于观众要的点（02） |
-| ③ 分镜 | 主 agent | 定稿的 timing.json、BRIEF.md | `vk pages storyboard`：每句一行，左边真实 composition 截图，右边口播和「这一屏怎么动」（timing 每句可写 `shot`） | 先定画面风格；每幕回答「屏上是什么、在干什么、观众明白了什么」（03） |
+| ② 审稿定主线 | 主 agent | 选题概览、facts.md | 文案台 `vk pages script`：一句一行，作者直接改口播、写「这一屏大致画什么」和备注，复制回对话后 `vk pages script --apply` 写回 timing.json | `vk check script` 无 ✗：第 0 秒开口、口播腔、术语、重复句；对话里提的点不等于观众要的点（02） |
+| ③ 分镜 | 主 agent | 定稿的 timing.json、BRIEF.md | **先三选一风格**：主 agent 先定三个方向（图表形态、版式字体、配色、动效语言、信息密度明显不同；**只换配色不算三版**），每个方向交给一个独立 subagent 各做一版，互相看不到；每版只做开头 2～3 句（风格在开头就看得出、省成本），`vk pages styles` 并排比较，作者说「选 B」或「B 的开头 + C 的配色」。**再出完整分镜** `vk pages storyboard`：开头 15 秒每句一张、往后每幕抽一句关键帧，共 ≤10 张，截自真实 composition；没截的句子灰字列出 | 三版转灰度缩略图并排仍能一眼分出（图表形态和构图不同，不是换色）；画面照文案台写的 `shot` 做；每幕回答「屏上是什么、在干什么、观众明白了什么」（03） |
 | ④ 观众试映 | **多个子 agent**，每个扮一类观众、各自一次独立的模型调用，互相看不到对方结论（默认小白路人 + 领域从业者，可加） | 只给逐句口播 + 分镜截图，不给资料和 BRIEF | `vk viewer panel materials/timing.json --png pages/frames/*.png` → `vk pages panel`：每个角色在哪划走、哪里没听懂、这期对他有没有用，外加「哪句被几个人点名」 | 主线断、开头没摆出问题这类致命问题改完再往下；被两个以上角色点名的句子优先改；概率和打分不当流量预测（10） |
 | ⑤ 开头动效 | 主 agent | 分镜、试映后的稿子 | 前 5 秒动效（`vk preview` 出的 preview.html 里看开头） | `vk check opening`：第 0 秒开口、第一帧有内容、5 秒内把问题摆出来 |
 | ⑥ 整片动效 | 主 agent | 开头定稿、全部分镜 | 静音的 `preview.html`（`vk preview`），在网页里通篇过，**不渲染** | `npx hyperframes check`；空屏、画面卡住、字太多、字出界（04） |
@@ -56,7 +56,12 @@ vk check script materials/timing.json  # 稿子自查（配音前，不花钱）
 vk voice <项目> [--engine edge|minimax] # 配音并按真实时长重排 timing.json
 vk lipsync <项目> [--only 处id] [--yes]  # 真人出镜对口型（收费，先 --placeholder 看位置）
 vk viewer script|opening|frames|panel …  # 观众模拟（要模型，--dry-run 只看提示词；panel 存 pages/panel.json）
-vk pages overview|storyboard|panel [项目] # 出给人看的页面：选题概览 / 分镜页 / 试映报告（写到 项目/pages/）
+vk pages overview|script|styles|storyboard|panel [项目] # 出给人看的页面：选题概览 / 文案台 / 三版风格 / 分镜页 / 试映报告（写到 项目/pages/）
+vk pages styles [项目] --init A,B,C    # ③ 先复制出 styles/A、B、C 三份项目副本，各改各的风格（配色、构图、动效），写 STYLE.json（短名字 + 一句话）
+vk pages styles [项目] --variants A,B,C # ③ 每版截开头 2～3 句，出 pages/styles.html 三版并排
+vk serve [项目] [--port 8765]        # 本地服务（只监听 127.0.0.1）：用 http://127.0.0.1:端口/workbench.html 打开工作台，按钮变「发给 Claude」
+vk inbox [项目] --wait [--apply]       # 阻塞到工作台发来新消息，打印并标记已读（--apply：文案有改就写回 timing.json）；--reply "一句话" 给页面回执
+vk pages workbench [项目]              # 工作台 项目/workbench.html：①~⑦ 的页面和 preview.html 在一页里切 tab；其他 vk pages / vk preview 跑完自动刷新
 vk preview <项目>                      # 单文件 preview.html（动效预览）
 vk render <项目>                       # 渲染整片 -> renders/master.mp4
 vk check opening|video <成片>          # 开头 / 成片自查
@@ -66,6 +71,10 @@ vk deliver <成片> [--bgm 配乐.mp3]     # 配乐 + 响度归一出片，再�
 ```
 
 `vk` 在 `scripts/vk`（Python，需 3.9+），可软链到 PATH：`ln -s "$PWD/scripts/vk" ~/.local/bin/vk`。每个子命令 `-h` 有完整说明。项目里的 `series.json` 管画幅、署名、签名句、片尾卡、头像、配乐、安全区、阈值开关。
+
+**交给人看的方式**：打开项目里的 `workbench.html`（单文件、离线可开、只做桌面端），顶部一排 tab 对应各道工序：概览（①）、文案（②，一句一行直接改）、风格（③，三版并排「选这张」）、分镜（③，一句一行带截图和意见框）、试映（④）、动效（⑥，嵌 preview.html，右边点句子跳转并记备注）、成片（⑦）；还没做到的 tab 灰着，写明该跑的命令。所有 tab 的改动（改稿、选风格、分镜意见、动效备注）汇总进右上「复制给 Claude」，粘回对话后文案部分仍用 `vk pages script --apply` 写回。作者只需要开这一个页面。
+
+**agent 怎么接工作台的反馈（不用作者回终端粘贴）**：开工后先后台跑 `vk serve <项目>`（Claude Code 用 `run_in_background`），把 `http://127.0.0.1:端口/workbench.html` 给作者；再后台挂 `vk inbox <项目> --wait --apply`（`run_in_background` 或 Monitor）。作者在工作台点「发给 Claude」，这条命令就返回，内容是和「复制给 Claude」同格式的 JSON：文案改动已写回 `materials/timing.json`，风格选择、分镜意见、动效备注原样在输出里，由 agent 处理。处理完 `vk inbox <项目> --reply "已改好：…"`（页面会显示「Claude：…」和刷新按钮；画面改完用工作台动效 tab 里的「重建预览」或 `vk preview`），然后**再挂回去** `vk inbox --wait`。直接打开 `workbench.html`（file://）时没有服务，按钮是「复制给 Claude」，作者粘回对话，agent 用 `vk pages script --apply` 写回。
 
 ## 按需读哪个 reference
 

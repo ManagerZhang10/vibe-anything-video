@@ -61,12 +61,12 @@ async def edge_one(text, voice, rate):
     return bytes(audio)
 
 
-def minimax_one(text, voice_id, speed):
+def minimax_one(text, voice_id, speed, pitch=0, emotion=None):
     key = os.environ.get("FAL_KEY")
     if not key:
         sys.exit("minimax 引擎要环境变量 FAL_KEY（见 .env.example）")
     body = {"prompt": text, "output_format": "url", "language_boost": "Chinese",
-            "voice_setting": {"voice_id": voice_id, "speed": speed, "vol": 1, "pitch": 0},
+            "voice_setting": {"voice_id": voice_id, "speed": speed, "vol": 1, "pitch": int(pitch), **({"emotion": emotion} if emotion else {})},
             "audio_setting": {"format": "mp3", "sample_rate": 44100, "bitrate": 256000, "channel": 1}}
     req = urllib.request.Request("https://fal.run/fal-ai/minimax/speech-2.8-hd", data=json.dumps(body).encode(),
                                  headers={"Authorization": f"Key {key}", "Content-Type": "application/json"})
@@ -171,7 +171,11 @@ def main():
         text = terms.apply(say_map.get(l["_key"]) or l.get("say") or l["text"], table)
         if a.engine == "edge":
             text = re.sub(r"<#[\d.]+#>", "", text)
-        name = hashlib.sha1(f"{tag}|{text}".encode()).hexdigest()[:12] + ".mp3"
+        vs = l.get("voice") or {}          # 工作台「配音」tab 写的逐句设置：tempo / pitch / emotion / pause
+        extra = ""
+        if a.engine == "minimax":          # 音调、情绪只有 minimax 支持，要重新合成；默认值不进哈希，旧缓存照用
+            extra = (f"|p{int(vs['pitch'])}" if vs.get("pitch") else "") + (f"|e{vs['emotion']}" if vs.get("emotion") else "")
+        name = hashlib.sha1(f"{tag}|{text}{extra}".encode()).hexdigest()[:12] + ".mp3"
         l["_cache"] = cache / f"{l['_key']}_{name}"
         l["_say"] = text
         if (only is None or l["scene"] in only) and (a.force or not l["_cache"].exists()):
@@ -212,7 +216,8 @@ def main():
         asyncio.run(go())
     elif jobs:
         for l in jobs:
-            l["_cache"].write_bytes(minimax_one(l["_say"], voice, speed))
+            vs = l.get("voice") or {}
+            l["_cache"].write_bytes(minimax_one(l["_say"], voice, speed, vs.get("pitch", 0), vs.get("emotion")))
             print(f"  ✓ {l['_key']:12} {mp3_seconds(l['_cache']):5.1f}s  {l['_say'][:24]}")
 
     vc = {**VOICE_DEFAULT, **(cfg.get("voice") or {})}
@@ -229,9 +234,16 @@ def main():
             shutil.copy(cal, voice_dir / f"{l['_key']}.mp3")
         elif (only is None or l["scene"] in only):
             sys.exit(f"缺少 {l['_key']} 的配音")
+    for l in d["lines"]:   # 工作台「配音」tab 设的逐句倍速：在校准后的配音上再快/慢一点（本机变速、不变调、不花钱）
+        tp = float((l.get("voice") or {}).get("tempo") or 1)
+        out = voice_dir / f"{l['_key']}.mp3"
+        if abs(tp - 1) >= 0.005 and out.exists() and l["_cache"].exists():
+            tmp = out.with_suffix(".tmp.mp3")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-filter:a", f"atempo={tp:.3f}", "-c:a", "libmp3lame", "-b:a", "128k", str(tmp)], check=True)
+            tmp.replace(out)
 
     # 有配音的句子用真实时长，没有的保持原长；停顿按「上一句最后发声 → 这一句开口」排
-    t, spoke = 0.0, None
+    t, spoke, after, prev_end = 0.0, None, None, 0.0   # after：上一句设的「到下一句停」（文件末尾 → 下一句文件开头，秒）
     for si, s in enumerate(d["scenes"]):
         s["t0"] = round(t, 2)
         ls = [l for l in d["lines"] if l["scene"] == s["id"]]
@@ -242,9 +254,11 @@ def main():
             if spoke is None:
                 start = 0.0                                   # 第一幕第 0 秒就开口
             else:
-                start = max(t if j == 0 else 0.0, spoke + (vc["scene_pause"] if j == 0 else vc["sent_pause"]) - head)
+                gap = (s.get("pause", vc["scene_pause"]) if j == 0 else vc["sent_pause"])   # 大章节转折的幕可在 timing.json 写 "pause"
+                start = max(t if j == 0 else 0.0, prev_end + after if after is not None else spoke + gap - head)
             l["t"], l["end"] = round(start, 2), round(start + length, 2)
             spoke = start + length - tail
+            after, prev_end = (l.get("voice") or {}).get("pause"), start + length
         end = (ls[-1]["end"] if ls else t) + (TAIL_LAST if si == len(d["scenes"]) - 1 else 0)
         s["dur"] = round(end - t, 2)
         t = end

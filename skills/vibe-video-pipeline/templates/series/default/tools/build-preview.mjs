@@ -38,6 +38,45 @@ else {
 let fontsCss = existsSync(join(root, "assets/fonts.css")) ? rd("assets/fonts.css") : "";
 fontsCss = fontsCss.replace(/url\("([^"]+\.woff2)"\)/g, (_, p) => `url("data:font/woff2;base64,${readFileSync(join(root, "assets", p)).toString("base64")}")`);
 
+// 项目自己加的样式表（index.html 里 link 的 assets/*.css，系列包自带的三份除外）：url() 里的字体、图片内联成 base64
+const FONT_MIME = { woff2: "font/woff2", woff: "font/woff", otf: "font/otf", ttf: "font/ttf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml" };
+// 整套中文字体（.otf/.ttf 动辄 8 MB）内联会让 preview.html 几十 MB、工作台每次打开都卡：
+// 装了 subset-font（npm i --no-save subset-font）就只留本片用到的字，转成 woff2（通常几十 KB）；没装就原样内联。
+let subsetFont = null;
+try { subsetFont = (await import("subset-font")).default; } catch {}
+let USED = "";
+for (let c = 32; c < 127; c++) USED += String.fromCharCode(c);
+USED += "，。？！、；：“”‘’（）《》—·…→✓✗ ";
+for (const f of ["materials/timing.json", "index.html", ...readdirSync(join(root, "compositions")).filter((f) => f.endsWith(".html")).map((f) => "compositions/" + f)]) {
+  try { USED += readFileSync(join(root, f), "utf8"); } catch {}
+}
+USED = [...new Set([...USED])].join("");
+const fontData = async (f, ext) => {
+  if (subsetFont && (ext === "otf" || ext === "ttf")) {
+    try { return `data:font/woff2;base64,${(await subsetFont(readFileSync(f), USED, { targetFormat: "woff2" })).toString("base64")}`; } catch {}
+  }
+  return `data:${FONT_MIME[ext]};base64,${readFileSync(f).toString("base64")}`;
+};
+let extraCss = "";
+for (const [, href] of index.matchAll(/<link rel="stylesheet" href="(assets\/[^"]+\.css)"/g)) {
+  if (/\/(vav-vars|fonts|vav-avatar)\.css$/.test(href)) continue;
+  const dir = dirname(href);
+  let css = rd(href);
+  for (const [m, u] of [...css.matchAll(/url\("([^"]+)"\)/g)]) {
+    if (/^(data:|https?:)/.test(u)) continue;
+    const f = join(root, dir, u), ext = u.split(".").pop().toLowerCase();
+    if (existsSync(f) && FONT_MIME[ext]) css = css.split(m).join(`url("${await fontData(f, ext)}")`);
+  }
+  extraCss += "\n" + css;
+}
+
+// 项目自己加的脚本（index.html 里 <script src="assets/*.js">，timing.js / vav-time.js 除外）：每一幕 iframe 里也要有
+let extraJs = "";
+for (const [, src] of index.matchAll(/<script src="(assets\/[^"]+\.js)"><\/script>/g)) {
+  if (/\/(timing|vav-time)\.js$/.test(src)) continue;
+  extraJs += "\n" + rd(src);
+}
+
 // 小图（头像、插图）内联；视频留相对路径
 const MIME = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
 const IMAGES = {};
@@ -93,8 +132,8 @@ ${(index.match(/<audio [^>]*><\/audio>/g) || []).join("\n")}
 <script>
 (function(){
   const HOSTS = ${js(hosts.map(({ id, comp, start, dur }) => ({ id, comp, start, dur })))};
-  const SCENE_HTML = ${js(SCENE_HTML)}, GSAP = ${js(gsapSrc)}, VAV_TIME = ${js(rd("assets/vav-time.js"))};
-  const CSS = ${js(rd("assets/vav-vars.css") + "\n" + fontsCss)};
+  const SCENE_HTML = ${js(SCENE_HTML)}, GSAP = ${js(gsapSrc)}, VAV_TIME = ${js(rd("assets/vav-time.js") + "\n" + extraJs)};
+  const CSS = ${js(rd("assets/vav-vars.css") + "\n" + fontsCss + extraCss)};
   window.__IMAGES = ${js(IMAGES)};
   const doc = (h) => "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;background:transparent;overflow:hidden}" + CSS + "</style>" +
     "<script>" + GSAP + "<\\/script><script>window.VAV_TIMING=parent.VAV_TIMING;window.VAV_SERIES=parent.VAV_SERIES;window.__timelines={};<\\/script>" +
@@ -126,13 +165,21 @@ ${(index.match(/<audio [^>]*><\/audio>/g) || []).join("\n")}
       const end = h.start + h.dur, on = t >= h.start && (t < end || (end >= TOTAL && t <= TOTAL));
       el.style.visibility = on ? "visible" : "hidden";
       if (tl && on) tl.seek(Math.min(t - h.start, h.dur), false);
+      if (w && w.document) w.document.querySelectorAll("video[data-start]").forEach((v) => {
+        const vs = +v.dataset.start, vd = +(v.dataset.duration || 1e9), ms = +(v.dataset.mediaStart || 0), lt = t - h.start - vs;
+        if (!on || lt < 0 || lt > vd) { if (!v.paused) v.pause(); return; }
+        const want = ms + lt;
+        v.muted = true; if (v.playbackRate !== speed) v.playbackRate = speed;
+        if (playing) { if (v.paused) { v.currentTime = want; v.play().catch(() => {}); } else if (Math.abs(v.currentTime - want) > 0.25) v.currentTime = want; }
+        else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > 0.04) v.currentTime = want; }
+      });
     });
     syncAudio();
     jbtn.forEach((b, i) => b.classList.toggle("on", t >= SCENES[i].t0 && t < SCENES[i].t0 + SCENES[i].dur + (i === SCENES.length - 1 ? 1 : 0)));
     seek.value = t; tc.textContent = fmt(t) + " / " + fmt(TOTAL);
   }
   function loop(now) { if (!playing) return; render(t + ((now - last) / 1000) * speed); last = now; if (t >= TOTAL) { setPlaying(false); return; } requestAnimationFrame(loop); }
-  function setPlaying(p) { playing = p; pp.textContent = p ? "❚❚" : "▶"; if (!p) syncAudio(); if (p) { if (t >= TOTAL) t = 0; last = performance.now(); requestAnimationFrame(loop); } }
+  function setPlaying(p) { playing = p; pp.textContent = p ? "❚❚" : "▶"; if (!p) render(t); if (p) { if (t >= TOTAL) t = 0; last = performance.now(); requestAnimationFrame(loop); } }
   pp.onclick = () => setPlaying(!playing);
   seek.oninput = () => render(+seek.value);
   let holdTimer = null, held = false, wasPlaying = false;
@@ -150,6 +197,9 @@ ${(index.match(/<audio [^>]*><\/audio>/g) || []).join("\n")}
   });
   function fit() { const w = document.getElementById("wrap"); stage.style.transform = "scale(" + Math.min(w.clientWidth / ${W}, w.clientHeight / ${H}) + ")"; }
   addEventListener("resize", fit); fit();
+  // 工作台点句子时发 {vkSeek: 秒} 过来，原地跳转，不重载整页
+  addEventListener("message", (e) => { if (e.data && e.data.vkSeek != null) render(+e.data.vkSeek); });
+  addEventListener("hashchange", () => { const m = location.hash.match(/t=([0-9.]+)/); if (m) render(+m[1]); });
   const h0 = (location.hash.match(/t=([0-9.]+)/) || [])[1];
   render(h0 ? +h0 : 0);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { render(t); document.body.dataset.ready = "1"; });
