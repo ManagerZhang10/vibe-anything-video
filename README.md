@@ -6,7 +6,11 @@
 
 把它交给 Claude Code 或 Codex（能替你写代码、跑命令的 AI 助手），说一句「做一条讲 ××× 的视频」。它按工序往下做：选题、定主线、分镜、找几个 AI 扮观众试映、做动效、配音、出片；每道工序交一个页面给你看，你点头才进下一步，最后过几十项自动检查。画面是用网页技术（HTML）写出来的动效，不用剪辑软件。
 
-![license](https://img.shields.io/badge/license-MIT-blue)
+**[🌐 官网：在线看样片和 7 道工序](https://managerzhang10.github.io/vibe-video-pipeline/)** · [English](https://managerzhang10.github.io/vibe-video-pipeline/en/)
+
+![license](https://img.shields.io/badge/license-MIT-blue) ![stars](https://img.shields.io/github/stars/ManagerZhang10/vibe-video-pipeline?style=social)
+
+觉得有用就点右上角 ⭐ Star，能让更多做知识内容的人看到它。
 
 </div>
 

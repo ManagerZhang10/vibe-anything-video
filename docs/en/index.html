@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vibe-video-pipeline · Open-source AI agent pipeline for explainer videos (Claude Code / Codex skill)</title>
+<meta name="description" content="Tell Claude Code or Codex &quot;make a video explaining X&quot; and it produces a knowledge explainer video in 7 gated steps: topic, script, storyboard, AI test audience, HTML motion graphics, voiceover, render. Free and open source (MIT).">
+<meta name="keywords" content="AI explainer video, AI video generator, educational video, Claude Code skill, Codex skill, agent skills, HTML video, motion graphics, HyperFrames, faceless YouTube, short video automation">
+<link rel="canonical" href="https://managerzhang10.github.io/vibe-video-pipeline/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://managerzhang10.github.io/vibe-video-pipeline/">
+<link rel="alternate" hreflang="en" href="https://managerzhang10.github.io/vibe-video-pipeline/en/">
+<meta name="theme-color" content="#14110f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="vibe-video-pipeline">
+<meta property="og:title" content="Make a real explainer video with an AI agent, in 7 gated steps">
+<meta property="og:description" content="Open-source agent pipeline: topic → script → storyboard → AI test audience → motion graphics → voiceover. You approve each step. Works with Claude Code and Codex.">
+<meta property="og:url" content="https://managerzhang10.github.io/vibe-video-pipeline/en/">
+<meta property="og:image" content="https://managerzhang10.github.io/vibe-video-pipeline/media/site/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vibe-video-pipeline · AI agent pipeline for explainer videos">
+<meta name="twitter:description" content="7 steps, each one gated by you. Open source, works with Claude Code and Codex.">
+<meta name="twitter:image" content="https://managerzhang10.github.io/vibe-video-pipeline/media/site/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a1f'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"vibe-video-pipeline","description":"Open-source agent pipeline that lets Claude Code or Codex make knowledge explainer videos in 7 gated steps.","codeRepository":"https://github.com/ManagerZhang10/vibe-video-pipeline","url":"https://managerzhang10.github.io/vibe-video-pipeline/en/","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"ManagerZhang10","url":"https://github.com/ManagerZhang10"}}
+</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><i></i>vibe-video-pipeline</a>
+  <div class="links">
+    <a href="#samples">Samples</a><a href="#pipeline">7 steps</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="../" hreflang="zh-CN">中文</a>
+  </div>
+  <a class="star" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Star<span class="n" data-count></span></a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="eyebrow"><b>Open source · MIT</b> A video agent skill for Claude Code and Codex</span>
+    <h1>One sentence in.<br>A real explainer video out, in <em>7 gated steps</em></h1>
+    <p class="lede">Tell Claude Code or Codex “make a video explaining X”. It picks the angle, writes the script, storyboards, screens it to a panel of AI viewers, then codes HTML motion graphics, adds voiceover and renders. Every step hands you a page to review, and nothing moves on until you approve.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Star on GitHub</a>
+      <button class="btn" data-copy="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy the install prompt</button>
+    </div>
+    <div class="meta"><span>No video editor</span><span>Free default voice</span><span>Faceless friendly</span><span>~1 hour per video</span></div>
+  </div>
+  <div class="phones" aria-label="Videos made with vibe-video-pipeline">
+    <figure class="phone"><video src="../media/site/vlm-15min.mp4" poster="../media/site/vlm-15min.jpg" muted loop playsinline autoplay></video><figcaption>How VLMs see images</figcaption></figure>
+    <figure class="phone"><video src="../media/site/gen01-noise.mp4" poster="../media/site/gen01-noise.jpg" muted loop playsinline autoplay></video><figcaption>How do image generators work?</figcaption></figure>
+    <figure class="phone"><video src="../media/site/distill-12.mp4" poster="../media/site/distill-12.jpg" muted loop playsinline autoplay></video><figcaption>Distillation: 4-step image generation</figcaption></figure>
+  </div>
+</div></header>
+
+<section class="alt" id="why"><div class="wrap">
+  <div class="kicker">Why steps</div>
+  <h2>Catch problems at the cheapest step</h2>
+  <p class="sub">One-shot video tools generate the whole thing at once; if anything is off, you start over. Here it is the other way round: editing the script is cheap, changing visuals costs more, re-recording voice costs most. So cheap steps come first, and each step is delivered and reviewed on its own.</p>
+  <div class="compare">
+    <div class="cmp">
+      <h3>One-shot video tools</h3>
+      <ol><li>Type a prompt</li><li>Wait, get a full video</li><li>Logic gaps, wrong visuals, stiff narration: start over</li></ol>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="cmp good">
+      <h3>vibe-video-pipeline</h3>
+      <ol><li>Lock the storyline and script first; every number has a source</li><li>Storyboard and an AI test audience flag “confusing” and “I’d swipe away” before animation starts</li><li>Preview motion in the browser; voice and render only when you’re happy</li></ol>
+      <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <div class="kicker">7 steps</div>
+  <h2>Every step hands you a page. You approve, it moves on.</h2>
+  <p class="sub">Click a step to see what it does, what you get, and how it is checked. All pages live in one offline workbench file.</p>
+  <div class="steps" id="steps"></div>
+  <div class="stepview" id="stepview"></div>
+</div></section>
+
+<section class="alt" id="samples"><div class="wrap">
+  <div class="kicker">Samples</div>
+  <h2>Videos made with it and published</h2>
+  <p class="sub">Every frame is HTML written by the agent: no video editor, no video-generation model. Narration is in Chinese; click through for the full versions.</p>
+  <div class="gal" id="gal"></div>
+  <div class="h3row"><h3>Other subjects, other styles</h3><span>20 seconds each, made end-to-end from a one-line topic. The round avatar host stands in when you don’t want to show your face.</span></div>
+  <div class="gal2" id="gal2"></div>
+</div></section>
+
+<section id="fit"><div class="wrap">
+  <div class="kicker">Who it’s for</div>
+  <h2>Hand the “explain it visually” part to an agent</h2>
+  <div class="fit">
+    <div><b>Educational creators</b><p>AI, tech, history, economics, psychology, health. The pipeline and checks are domain-agnostic.</p></div>
+    <div><b>Faceless channels</b><p>Motion graphics plus voiceover, with an optional animated avatar host.</p></div>
+    <div><b>On-camera creators</b><p>Record one short clip of yourself once; lip-synced cut-ins appear at the hook and transitions.</p></div>
+    <div><b>Solo creators</b><p>You get the video, covers, title and caption. Publishing stays with you.</p></div>
+  </div>
+  <p class="no">Not a fit: live-action vlogs, street interviews, or commercials that need hand-tuned VFX.</p>
+</div></section>
+
+<section class="alt" id="quality"><div class="wrap">
+  <div class="kicker">Automated QA</div>
+  <h2>Dozens of checks before you see it</h2>
+  <p class="sub">Code checks speech at second 0, blank or frozen frames, and text overflow. Then a different model watches only the final video and answers 8–15 quiz questions; if it can’t, the video didn’t explain it.</p>
+  <div class="feat">
+    <figure><video src="../media/anim/gate.mp4" muted loop playsinline preload="none" data-lazy></video><figcaption><b>Silence or one blank frame gets caught</b><p>Code checks, a point-by-point knowledge audit, and a 5-axis quality score. Fail any layer and it reworks itself.</p></figcaption></figure>
+    <figure><video src="../media/anim/partial-render.mp4" muted loop playsinline preload="none" data-lazy></video><figcaption><b>Change one line, re-render one segment</b><p>Every frame is computed, so only the changed segment re-renders, with frame checks at the seams.</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="kicker">Install</div>
+  <h2>Install in two minutes, then say “make a video explaining X”</h2>
+  <div class="install">
+    <div class="box"><h3>Option 1: let the agent install it (recommended)</h3><p>Paste this into Claude Code or Codex.</p><button class="copy" data-copy="agent">Copy</button><pre id="c-agent">Install the vibe-video-pipeline skill from https://github.com/ManagerZhang10/vibe-video-pipeline, then run vk doctor, tell me what is missing and set it up.</pre></div>
+    <div class="box"><h3>Option 2: install it yourself</h3><p>Needs Node 22+, Python 3.10+ and ffmpeg; vk doctor tells you what’s missing.</p><button class="copy" data-copy="shell">Copy</button><pre id="c-shell">git clone https://github.com/ManagerZhang10/vibe-video-pipeline.git
+ln -s "$PWD/vibe-video-pipeline/skills/vibe-video-pipeline" ~/.claude/skills/vibe-video-pipeline
+./vibe-video-pipeline/skills/vibe-video-pipeline/scripts/vk doctor</pre></div>
+  </div>
+  <div class="need">
+    <div><b>Account</b><p>A Claude Code or Codex subscription</p></div>
+    <div><b>Computer</b><p>macOS, Linux, or Windows via WSL</p></div>
+    <div><b>Cost</b><p>Repo and default voice are free; voice cloning and lip-sync are optional paid add-ons</p></div>
+    <div><b>Language</b><p>Videos and docs are Chinese-first; the agent works in any language you ask</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+  <div class="kicker">FAQ</div>
+  <h2>Frequently asked questions</h2>
+  <div class="faq">
+    <details open><summary>Do I need to code?</summary><p>No. The agent writes the code; you review a page at each of the 7 steps. You do need to be able to install Claude Code or Codex.</p></details>
+    <details><summary>What does it cost?</summary><p>The repo is free (MIT). You need a Claude Code or Codex subscription. The default voice is free; voice cloning (MiniMax) and lip-sync (sync-3) are optional and billed by usage.</p></details>
+    <details><summary>Only for AI topics?</summary><p>No. The samples include history, finance and psychology; the pipeline works for any explainer.</p></details>
+    <details><summary>How is this different from one-shot AI video tools?</summary><p>One-shot tools regenerate everything when something is wrong. Here each step is delivered and gated separately, and the visuals are HTML motion graphics written for this episode, not a template.</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Find it useful? Give it a star</h2>
+  <p class="sub">Stars help more educators and creators find it. Questions and ideas are welcome as GitHub issues.</p>
+  <div class="ctas">
+    <a class="btn primary" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star>⭐ Star vibe-video-pipeline</a>
+    <a class="btn" href="https://github.com/ManagerZhang10/vividpaper">Sister project: VividPaper, papers as 3-minute animations</a>
+  </div>
+  <div class="follow">
+    <span>More videos:</span>
+    <a href="https://www.douyin.com/user/MS4wLjABAAAAgw1syzYP78LpwSXBc0uJh84JMedDXa-ed-53SY_4VNBiK0lTimJR2qkebh0M-2km">Douyin</a>
+    <a href="https://www.xiaohongshu.com/user/profile/6448ef760000000012035343">Xiaohongshu</a>
+    <a href="https://managerzhang10.github.io/">All episodes</a>
+  </div>
+</div></section>
+<footer>Code and docs under MIT. Paper figures and model demo clips in samples belong to their original authors. · by <a href="https://github.com/ManagerZhang10">ManagerZhang10</a></footer>
+
+<div class="lb" id="lb"><button aria-label="Close">×</button><video controls playsinline></video></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO='https://github.com/ManagerZhang10/vibe-video-pipeline';
+const STEPS=[
+ {t:'Topic',s:'What and for whom',d:'Decide what this episode covers, who it is for, and whether it is worth making, on one screen.',give:'Topic overview page',gate:'Is the angle right and worth it?',img:'../media/pages/overview.jpg'},
+ {t:'Script',s:'One-line storyline + fact table',d:'Lock a one-line storyline; every number must trace to the fact table. Edit each narration line in the script desk and send it back in one click.',give:'Storyline, fact table, script desk',gate:'Sourced facts; no jargon, stiff phrasing or repetition',img:'../media/pages/overview.jpg'},
+ {t:'Storyboard',s:'Pick 1 of 3 styles, then keyframes',d:'Three very different styles, each covering only the first 2–3 lines side by side. After you pick, up to 10 keyframes captured from real motion.',give:'Style picker, storyboard page',gate:'Each shot: what is on screen, what moves, what the viewer learns',img:'../media/pages/storyboard.jpg'},
+ {t:'Test audience',s:'Sub-agents play viewers',d:'Several sub-agents each play a viewer type (newcomer and practitioner by default) and flag, line by line, logic gaps, confusion and swipe-away points.',give:'Screening report page',gate:'Fix lines flagged by multiple viewers; broken logic goes back to script',img:'../media/pages/storyboard.jpg'},
+ {t:'Hook',s:'The first 5 seconds decide',d:'Build only the first 5 seconds: speech at second 0, content in frame 1, the key question within 5 seconds.',give:'5-second hook preview',gate:'Speech at 0s, content in frame 1, question by 5s',vid:'../media/site/gen07-ref-image.mp4'},
+ {t:'Full motion',s:'Preview in the browser',d:'Preview the whole video in the browser, scrub and step through scenes; voice and render only after approval.',give:'In-browser full preview',gate:'Blank frames, freezes, text overload, overflow',vid:'../media/site/gen06-rl.mp4'},
+ {t:'Voice · render · music',s:'Another model takes a quiz',d:'One command for voiceover, render and music. Then another model watches only the final cut and answers 8–15 questions.',give:'Final video, covers, title, caption',gate:'Dozens of code checks + watch-and-quiz',vid:'../media/anim/gate.mp4'}
+];
+const steps=document.getElementById('steps'),view=document.getElementById('stepview');
+function show(i){
+  [...steps.children].forEach((e,j)=>e.classList.toggle('on',i===j));
+  const s=STEPS[i];
+  view.innerHTML=`<div><div class="kicker">Step ${i+1}</div><h3>${s.t}</h3><p>${s.d}</p><dl><dt>You get</dt><dd>${s.give}</dd><dt>Checked by</dt><dd>${s.gate}</dd></dl></div><div class="shot">${s.img?`<img src="${s.img}" alt="${s.t}：${s.give}" loading="lazy">`:`<video src="${s.vid}" muted loop playsinline autoplay></video>`}</div>`;
+}
+STEPS.forEach((s,i)=>{const b=document.createElement('div');b.className='step';b.innerHTML=`<b>${s.t}</b><small>${s.s}</small>`;b.onclick=()=>show(i);steps.appendChild(b)});
+show(0);
+
+const DY='https://www.douyin.com/video/';
+const CLIPS=[
+ ['gen01-noise','How do image generators work?','7699898193374416169'],
+ ['vlm-15min','How vision-language models see images','7702450086890048768'],
+ ['gen07-ref-image','Text-to-image vs image-to-image','7702076331831446827'],
+ ['var','VAR: the NeurIPS best paper','', 'lip-synced host'],
+ ['gen06-rl','RL for image generation','7702075256118316298'],
+ ['distill-12','Distillation: 4-step image generation','7703591194940509481']
+];
+document.getElementById('gal').innerHTML=CLIPS.map(([k,t,id,tag])=>`<a class="clip" ${id?`href="${DY}${id}" target="_blank" rel="noopener"`:''}><div class="v"><video src="../media/site/${k}.mp4" poster="../media/site/${k}.jpg" muted loop playsinline preload="none" data-lazy></video>${tag?`<span class="tag">${tag}</span>`:''}</div><p>${t}</p><span>${id?'Watch on Douyin →':'AI explainer'}</span></a>`).join('');
+const DEMOS=[['history','History','Red Cliffs: how 800,000 lost to a few thousand'],['finance','Finance','Nvidia: revenue doubled, so why did the stock fall?'],['psych','Psychology','The Crowd: why smart people get dumber in groups']];
+document.getElementById('gal2').innerHTML=DEMOS.map(([k,g,t])=>`<a class="clip" href="../media/demos/${k}.mp4" data-lb><div class="v"><video src="../media/site/${k}.mp4" poster="../media/site/${k}.jpg" muted loop playsinline preload="none" data-lazy></video><span class="tag">${g}</span><span class="play">▶ With sound</span></div><p>${t}</p></a>`).join('');
+
+// lazy autoplay
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'120px'});
+document.querySelectorAll('video[data-lazy]').forEach(v=>io.observe(v));
+
+// lightbox
+const lb=document.getElementById('lb'),lbv=lb.querySelector('video');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lb]');if(!a)return;e.preventDefault();lbv.src=a.getAttribute('href');lb.classList.add('on');lbv.play()});
+lb.addEventListener('click',e=>{if(e.target!==lbv){lbv.pause();lb.classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on')){lbv.pause();lb.classList.remove('on')}});
+
+// copy
+const toast=document.getElementById('toast');
+function say(h){toast.innerHTML=h;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),3200)}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const txt=document.getElementById('c-'+b.dataset.copy).textContent;
+  navigator.clipboard.writeText(txt).then(()=>say(`Copied. Paste it into Claude Code or Codex, and maybe <a href="${REPO}">leave a star</a> ⭐`));
+}));
+
+// live star count
+fetch('https://api.github.com/repos/ManagerZhang10/vibe-video-pipeline').then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.stargazers_count)return;
+  document.querySelectorAll('[data-count]').forEach(e=>{e.textContent=j.stargazers_count;e.classList.add('on')});
+}).catch(()=>{});
+
+// nav border
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>8),{passive:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vibe-video-pipeline · 让 AI 做硬核知识讲解视频的开源 Agent 流水线（Claude Code / Codex）</title>
+<meta name="description" content="说一句「做一条讲 ××× 的视频」，Claude Code 或 Codex 按 7 道工序做出知识讲解短视频：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片，每步交页面给你把关。开源免费，MIT 协议，适合 AI、科技、历史、财经、心理等科普博主。">
+<meta name="keywords" content="AI做视频,AI知识讲解视频,科普视频制作,AI生成视频,Claude Code skill,Codex skill,Agent Skills,HTML动效视频,HyperFrames,短视频自动化,抖音知识博主,论文讲解视频,vibe video">
+<link rel="canonical" href="https://managerzhang10.github.io/vibe-video-pipeline/">
+<link rel="alternate" hreflang="zh-CN" href="https://managerzhang10.github.io/vibe-video-pipeline/">
+<link rel="alternate" hreflang="en" href="https://managerzhang10.github.io/vibe-video-pipeline/en/">
+<meta name="theme-color" content="#14110f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="vibe-video-pipeline">
+<meta property="og:title" content="让 AI 按 7 道工序做一条硬核知识讲解视频">
+<meta property="og:description" content="开源 Agent 流水线：选题 → 审稿 → 分镜 → AI 观众试映 → 动效 → 配音出片，每步你点头才往下走。Claude Code / Codex 通用。">
+<meta property="og:url" content="https://managerzhang10.github.io/vibe-video-pipeline/">
+<meta property="og:image" content="https://managerzhang10.github.io/vibe-video-pipeline/media/site/og.jpg">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vibe-video-pipeline · 让 AI 做硬核知识讲解视频">
+<meta name="twitter:description" content="7 道工序、每道都有人把关的开源视频 Agent 流水线。Claude Code / Codex 通用。">
+<meta name="twitter:image" content="https://managerzhang10.github.io/vibe-video-pipeline/media/site/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a1f'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareSourceCode","name":"vibe-video-pipeline","description":"让 Claude Code / Codex 按 7 道工序做硬核知识讲解视频的开源 Agent 流水线：选题、审稿、分镜、AI 观众试映、HTML 动效、配音、出片。","codeRepository":"https://github.com/ManagerZhang10/vibe-video-pipeline","url":"https://managerzhang10.github.io/vibe-video-pipeline/","license":"https://opensource.org/licenses/MIT","programmingLanguage":["JavaScript","Python","HTML"],"author":{"@type":"Person","name":"张指导","url":"https://github.com/ManagerZhang10"},"keywords":"AI 视频, 知识讲解视频, Claude Code, Codex, Agent Skills, HTML 动效"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"不会写代码能用 vibe-video-pipeline 吗？","acceptedAnswer":{"@type":"Answer","text":"能。代码由 agent 写，你只在 7 道工序的交付处看页面和拍板。需要会安装 Claude Code 或 Codex，仓库里的上手指南有逐步说明。"}},
+{"@type":"Question","name":"用它做视频要花多少钱？","acceptedAnswer":{"@type":"Answer","text":"仓库本身免费（MIT）。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。声音克隆、对口型是可选的付费服务。"}},
+{"@type":"Question","name":"只能做 AI 题材的视频吗？","acceptedAnswer":{"@type":"Answer","text":"不是。历史、财经、心理等任何知识讲解都适用，页面上有三条非 AI 题材的样片。"}},
+{"@type":"Question","name":"做一条视频要多久？","acceptedAnswer":{"@type":"Answer","text":"约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。"}},
+{"@type":"Question","name":"和一句话直接出片的 AI 视频工具有什么区别？","acceptedAnswer":{"@type":"Answer","text":"一句话出片工具一次生成整条，不对只能整条重来。vibe-video-pipeline 把越便宜的步骤放越前面（改稿比改画面便宜，改画面比重配音便宜），每道工序单独交付、单独把关，问题在最便宜的那一步就被拦下。"}}
+]}]}
+</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><i></i>vibe-video-pipeline</a>
+  <div class="links">
+    <a href="#samples">样片</a><a href="#pipeline">7 道工序</a><a href="#install">安装</a><a href="#faq">常见问题</a><a href="en/" hreflang="en">English</a>
+  </div>
+  <a class="star" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Star<span class="n" data-count></span></a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="eyebrow"><b>开源 · MIT</b> Claude Code / Codex 通用的视频 Agent Skill</span>
+    <h1>说一句话，<br>AI 按 <em>7 道工序</em>做出<br>一条硬核知识讲解视频</h1>
+    <p class="lede">跟 Claude Code 或 Codex 说「做一条讲 ××× 的视频」。它选题、定主线、画分镜，找几个 AI 扮观众试映，再写 HTML 动效、配音、出片。每道工序交一个页面给你看，你点头才往下走。</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>在 GitHub 上 Star</a>
+      <button class="btn" data-copy="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制安装指令，发给 AI</button>
+    </div>
+    <div class="meta"><span>不用剪辑软件</span><span>默认配音免费</span><span>不露脸也能做</span><span>约 1 小时一条</span></div>
+  </div>
+  <div class="phones" aria-label="用 vibe-video-pipeline 做出的样片">
+    <figure class="phone"><video src="media/site/vlm-15min.mp4" poster="media/site/vlm-15min.jpg" muted loop playsinline autoplay></video><figcaption>15 分钟看懂多模态大模型</figcaption></figure>
+    <figure class="phone"><video src="media/site/gen01-noise.mp4" poster="media/site/gen01-noise.jpg" muted loop playsinline autoplay></video><figcaption>生成式模型是如何生图的？</figcaption></figure>
+    <figure class="phone"><video src="media/site/distill-12.mp4" poster="media/site/distill-12.jpg" muted loop playsinline autoplay></video><figcaption>蒸馏怎么让生图只走 4 步？</figcaption></figure>
+  </div>
+</div></header>
+
+<section class="alt" id="why"><div class="wrap">
+  <div class="kicker">为什么要拆工序</div>
+  <h2>不对的地方，在最便宜的那一步就拦下</h2>
+  <p class="sub">很多「一句话出片」的工具一次生成整条，哪里不对只能整条重来。这里反过来：改稿最便宜，改画面次之，重新配音最贵，所以便宜的步骤放前面，每道工序单独交付、单独把关。</p>
+  <div class="compare">
+    <div class="cmp">
+      <h3>一句话出片</h3>
+      <ol><li>输入一句话</li><li>等几分钟，拿到整条成片</li><li>逻辑断了、画面不对、口播腔重：整条重来</li></ol>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="cmp good">
+      <h3>vibe-video-pipeline</h3>
+      <ol><li>先定主线和稿子，每个数字都能查到出处</li><li>分镜和 AI 观众试映，在动效开工前发现「听不懂、想划走」</li><li>动效在网页里直接预览，满意了才配音渲染</li></ol>
+      <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <div class="kicker">7 道工序</div>
+  <h2>每道工序交一个页面给你看，你点头才往下</h2>
+  <p class="sub">点下面任意一步，看它做什么、交给你什么、怎么把关。所有页面都收在项目的工作台里，单文件、离线能开。</p>
+  <div class="steps" id="steps"></div>
+  <div class="stepview" id="stepview"></div>
+</div></section>
+
+<section class="alt" id="samples"><div class="wrap">
+  <div class="kicker">样片</div>
+  <h2>这些片子都是用它做出来、已经发出去的</h2>
+  <p class="sub">画面全部由 agent 用 HTML 写出来，没有用剪辑软件，也没有用视频生成模型。点开去抖音看有声完整版。</p>
+  <div class="gal" id="gal"></div>
+  <div class="h3row"><h3>换个题材、换个画风</h3><span>三条各 20 秒，从一句选题开始由 agent 做完；角落的圆形头像是「头像主持人」，不想露脸时用它代替真人。</span></div>
+  <div class="gal2" id="gal2"></div>
+</div></section>
+
+<section id="fit"><div class="wrap">
+  <div class="kicker">适合谁</div>
+  <h2>做知识讲解的人，都能把「图解」交给它</h2>
+  <div class="fit">
+    <div><b>科普和原理讲解</b><p>AI、科技、历史、经济、心理、健康、学科知识都行。流程和检查不挑领域。</p></div>
+    <div><b>不想露脸的人</b><p>全程动效加配音，角落可以放一个会跳动的头像主持人。</p></div>
+    <div><b>真人口播博主</b><p>录一次几十秒的出镜底片，开场、转折、收尾自动对口型露脸，中间交给动效。</p></div>
+    <div><b>没有剪辑团队的人</b><p>成片、封面、标题、文案一起给你，发布留给你自己。</p></div>
+  </div>
+  <p class="no">不太适合：纯实拍、Vlog、街采，以及需要逐帧手工精修特效的商业片。</p>
+</div></section>
+
+<section class="alt" id="quality"><div class="wrap">
+  <div class="kicker">出片前的自动检查</div>
+  <h2>给你看之前，先过几十项检查</h2>
+  <p class="sub">第 0 秒有没有开口、有没有空屏和卡住的画面、字有没有出界都由程序检查；再让另一个模型只看成片做 8 到 15 道选择题，答不上来就说明没讲清。</p>
+  <div class="feat">
+    <figure><video src="media/anim/gate.mp4" muted loop playsinline preload="none" data-lazy></video><figcaption><b>没开口、空屏一帧，都会被拦下</b><p>程序检查、逐条核对知识点、五项质量打分，三层没过就自己返工。</p></figcaption></figure>
+    <figure><video src="media/anim/partial-render.mp4" muted loop playsinline preload="none" data-lazy></video><figcaption><b>改一句话，不用重渲整片</b><p>每一帧都是算出来的，改哪段就只重渲哪段，拼接处抽帧比对，确认没有跳帧。</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="kicker">安装</div>
+  <h2>两分钟装好，然后说「做一条讲 ××× 的视频」</h2>
+  <div class="install">
+    <div class="box"><h3>方式一：让 AI 帮你装（推荐）</h3><p>把这句话复制给 Claude Code 或 Codex。</p><button class="copy" data-copy="agent">复制</button><pre id="c-agent">从 https://github.com/ManagerZhang10/vibe-video-pipeline 安装 vibe-video-pipeline 这个 skill，装好后运行 vk doctor 告诉我还缺什么，并帮我补齐。</pre></div>
+    <div class="box"><h3>方式二：自己装</h3><p>需要 Node 22+、Python 3.10+、ffmpeg，缺了 vk doctor 会告诉你。</p><button class="copy" data-copy="shell">复制</button><pre id="c-shell">git clone https://github.com/ManagerZhang10/vibe-video-pipeline.git
+ln -s "$PWD/vibe-video-pipeline/skills/vibe-video-pipeline" ~/.claude/skills/vibe-video-pipeline
+./vibe-video-pipeline/skills/vibe-video-pipeline/scripts/vk doctor</pre></div>
+  </div>
+  <div class="need">
+    <div><b>账号</b><p>能用 Claude Code 或 Codex 的订阅</p></div>
+    <div><b>电脑</b><p>Mac、Linux，Windows 用 WSL</p></div>
+    <div><b>花费</b><p>仓库免费，默认配音免费；声音克隆、对口型可选付费</p></div>
+    <div><b>没用过命令行？</b><p><a href="https://github.com/ManagerZhang10/vibe-video-pipeline/blob/main/docs/%E4%B8%8A%E6%89%8B%E6%8C%87%E5%8D%97.md">上手指南</a>：Mac 和 Windows 各一套</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+  <div class="kicker">常见问题</div>
+  <h2>常见问题</h2>
+  <div class="faq">
+    <details open><summary>不会写代码能用吗？</summary><p>能。代码由 agent 写，你只在 7 道工序的交付处看页面、拍板。需要会装 Claude Code 或 Codex，<a href="https://github.com/ManagerZhang10/vibe-video-pipeline/blob/main/docs/%E4%B8%8A%E6%89%8B%E6%8C%87%E5%8D%97.md">上手指南</a>里有逐步说明。</p></details>
+    <details><summary>要花多少钱？</summary><p>仓库免费（MIT）。你需要一个能用 Claude Code 或 Codex 的订阅；默认配音是免费的机器声。想用自己的声音（MiniMax 声音克隆）或加对口型小窗（sync-3），按用量付费，都是可选的。</p></details>
+    <details><summary>只能做 AI 题材吗？</summary><p>不是。上面就有历史、财经、心理的样片，流程和检查对任何知识讲解都适用。</p></details>
+    <details><summary>做一条要多久？</summary><p>约 1 小时。7 道工序每道停一次等你点头，其余时间 agent 自己跑。</p></details>
+    <details><summary>和一句话出片的 AI 视频工具有什么区别？</summary><p>一句话出片一次生成整条，不对只能整条重来。这里每道工序单独交付、单独把关，问题在最便宜的一步就被拦下；画面是按这期内容现写的 HTML 动效，不是套固定模板。</p></details>
+    <details><summary>片子能直接发吗？</summary><p>能。成片、封面、标题、文案都会给你，发布这一步留给你自己。</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>觉得有用，点个 Star</h2>
+  <p class="sub">Star 能让更多做知识内容的人看到它，也是我继续更新的动力。有问题和想法，欢迎去仓库提 Issue。</p>
+  <div class="ctas">
+    <a class="btn primary" href="https://github.com/ManagerZhang10/vibe-video-pipeline" data-star>⭐ Star vibe-video-pipeline</a>
+    <a class="btn" href="https://github.com/ManagerZhang10/vividpaper">姊妹项目 VividPaper：3 分钟动画读论文</a>
+  </div>
+  <div class="follow">
+    <span>看更多成片：</span>
+    <a href="https://www.douyin.com/user/MS4wLjABAAAAgw1syzYP78LpwSXBc0uJh84JMedDXa-ed-53SY_4VNBiK0lTimJR2qkebh0M-2km">抖音 · 张指导 大模型笔记</a>
+    <a href="https://www.xiaohongshu.com/user/profile/6448ef760000000012035343">小红书 · 张指导 大模型笔记</a>
+    <a href="https://managerzhang10.github.io/">全部动效作品</a>
+  </div>
+</div></section>
+<footer>代码与文档 MIT 协议。样片中的论文插图、模型演示片段版权归原作者，仅作展示。· 作者 <a href="https://github.com/ManagerZhang10">张指导</a></footer>
+
+<div class="lb" id="lb"><button aria-label="关闭">×</button><video controls playsinline></video></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO='https://github.com/ManagerZhang10/vibe-video-pipeline';
+const STEPS=[
+ {t:'选题判断',s:'这期讲什么、给谁看',d:'先回答这期讲什么、观众是谁、值不值得做，一屏看完再往下。',give:'选题概览页',gate:'方向有没有跑偏、值不值得做',img:'media/pages/overview.jpg'},
+ {t:'审稿定主线',s:'一句话主线 + 事实表',d:'定一句话主线，每个数字都要在事实表里找得到出处。在文案台里直接改每句口播，改完一键复制回对话。',give:'概览页里的主线和事实表；文案台',gate:'事实有出处；查口播腔、术语、句子重复',img:'media/pages/overview.jpg'},
+ {t:'分镜',s:'三版风格选一，再出关键帧',d:'先出三版差异大的风格，每版只做开头 2 到 3 句并排比较，选定后从真实动效里截不超过 10 张关键帧。',give:'风格三选一页、分镜页',gate:'每一镜回答「屏上是什么、在干什么、观众明白了什么」',img:'media/pages/storyboard.jpg'},
+ {t:'观众试映',s:'多个 AI 扮不同观众',d:'多个子 agent 各扮一类观众（默认小白路人 + 从业者，可自定义），逐句说哪里逻辑断、哪里听不懂、哪里想划走。',give:'试映报告页',gate:'被几个人点名的句子先改；逻辑断了退回审稿',img:'media/pages/storyboard.jpg'},
+ {t:'开头动效',s:'前 5 秒最决定留不留',d:'先只做前 5 秒：第 0 秒开口，第一帧就有内容，5 秒内摆出全片最重要的问题。',give:'前 5 秒动效预览',gate:'第 0 秒开口、第一帧有内容、5 秒内摆出问题',vid:'media/site/gen07-ref-image.mp4'},
+ {t:'整片动效',s:'网页里直接播，不用渲染',d:'整片动效在网页里直接预览，拖进度、逐幕看，满意了才进入配音和渲染。',give:'整片网页预览',gate:'空屏、画面卡住、字太多、字出界',vid:'media/site/gen06-rl.mp4'},
+ {t:'配音 · 渲染 · 配乐',s:'另一个模型看片答题',d:'配音、渲染、配乐一条命令出片，再让另一个模型只看成片做 8 到 15 道选择题，答不上来就是没讲清。',give:'成片、封面、标题、文案',gate:'几十项程序检查 + 看片答题',vid:'media/anim/gate.mp4'}
+];
+const steps=document.getElementById('steps'),view=document.getElementById('stepview');
+function show(i){
+  [...steps.children].forEach((e,j)=>e.classList.toggle('on',i===j));
+  const s=STEPS[i];
+  view.innerHTML=`<div><div class="kicker">第 ${i+1} 道</div><h3>${s.t}</h3><p>${s.d}</p><dl><dt>交给你看</dt><dd>${s.give}</dd><dt>怎么把关</dt><dd>${s.gate}</dd></dl></div><div class="shot">${s.img?`<img src="${s.img}" alt="${s.t}：${s.give}" loading="lazy">`:`<video src="${s.vid}" muted loop playsinline autoplay></video>`}</div>`;
+}
+STEPS.forEach((s,i)=>{const b=document.createElement('div');b.className='step';b.innerHTML=`<b>${s.t}</b><small>${s.s}</small>`;b.onclick=()=>show(i);steps.appendChild(b)});
+show(0);
+
+const DY='https://www.douyin.com/video/';
+const CLIPS=[
+ ['gen01-noise','生成式模型是如何生图的？','7699898193374416169'],
+ ['vlm-15min','15 分钟看懂多模态大模型怎么看图','7702450086890048768'],
+ ['gen07-ref-image','文生图 / 图生图架构有何区别？','7702076331831446827'],
+ ['var','VAR 如何拿下 NeurIPS 最佳论文','', '真人对口型小窗'],
+ ['gen06-rl','RL 怎么用到生图模型上？','7702075256118316298'],
+ ['distill-12','蒸馏怎么让生图只走 4 步？','7703591194940509481']
+];
+document.getElementById('gal').innerHTML=CLIPS.map(([k,t,id,tag])=>`<a class="clip" ${id?`href="${DY}${id}" target="_blank" rel="noopener"`:''}><div class="v"><video src="media/site/${k}.mp4" poster="media/site/${k}.jpg" muted loop playsinline preload="none" data-lazy></video>${tag?`<span class="tag">${tag}</span>`:''}</div><p>${t}</p><span>${id?'抖音看完整版 →':'AI 讲解'}</span></a>`).join('');
+const DEMOS=[['history','历史','赤壁之战：八十万大军怎么输给几万人'],['finance','财经','英伟达：营收翻倍，股价为何还跌'],['psych','心理','乌合之众：聪明人一进人群为什么变笨']];
+document.getElementById('gal2').innerHTML=DEMOS.map(([k,g,t])=>`<a class="clip" href="media/demos/${k}.mp4" data-lb><div class="v"><video src="media/site/${k}.mp4" poster="media/site/${k}.jpg" muted loop playsinline preload="none" data-lazy></video><span class="tag">${g}</span><span class="play">▶ 有声版</span></div><p>${t}</p></a>`).join('');
+
+// lazy autoplay
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'120px'});
+document.querySelectorAll('video[data-lazy]').forEach(v=>io.observe(v));
+
+// lightbox
+const lb=document.getElementById('lb'),lbv=lb.querySelector('video');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lb]');if(!a)return;e.preventDefault();lbv.src=a.getAttribute('href');lb.classList.add('on');lbv.play()});
+lb.addEventListener('click',e=>{if(e.target!==lbv){lbv.pause();lb.classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on')){lbv.pause();lb.classList.remove('on')}});
+
+// copy
+const toast=document.getElementById('toast');
+function say(h){toast.innerHTML=h;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),3200)}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const txt=document.getElementById('c-'+b.dataset.copy).textContent;
+  navigator.clipboard.writeText(txt).then(()=>say(`已复制，粘贴给 Claude Code 或 Codex 即可。顺手 <a href="${REPO}">点个 Star</a> ⭐`));
+}));
+
+// live star count
+fetch('https://api.github.com/repos/ManagerZhang10/vibe-video-pipeline').then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.stargazers_count)return;
+  document.querySelectorAll('[data-count]').forEach(e=>{e.textContent=j.stargazers_count;e.classList.add('on')});
+}).catch(()=>{});
+
+// nav border
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>8),{passive:true});
+</script>
+</body>
+</html>
